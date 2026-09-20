@@ -116,7 +116,6 @@ vagrant powershell win11
 vagrant winrm-config win11
 ```
 
-`vagrant ssh` до машини з `communicator: "winrm"` не застосовний, запис у `~/.ssh/config.d/` для неї не створюється.
 
 ## Далі
 
