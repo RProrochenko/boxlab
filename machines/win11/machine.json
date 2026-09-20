@@ -1,0 +1,20 @@
+{
+  "os": "win11",
+  "name": "win11",
+  "hostname": "win11",
+  "guest": "windows",
+  "communicator": "winrm",
+  "autostart": false,
+  "primary": false,
+  "synced_folder": false,
+  "winrm": {
+    "username": "vagrant"
+  },
+  "box": {
+    "name": "win11",
+    "resources": {
+      "cpus": 4,
+      "memory": 8192
+    }
+  }
+}

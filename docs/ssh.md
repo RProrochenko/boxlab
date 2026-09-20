@@ -2,13 +2,15 @@
 
 # SSH-конфіг для IDE
 
-Кожна SSH-машина після `up`, `reload` і `resume` записує свій запис у `~/.ssh/config.d/vagrant-<ім'я-машини>`, а після `destroy` видаляє його. Порт, ключ і користувача Vagrant бере з живої машини, тому запис не старіє після перестворення VM на іншому порту.
+Кожна SSH-машина після `up`, `reload` і `resume` записує свій запис у `~/.ssh/config.d/vagrant-<ім'я-машини>`, а після `destroy` видаляє його. Запис видаляється лише тоді, коли машина справді перейшла в стан `not_created`. Порт, ключ і користувача Vagrant бере з живої машини.
 
 Один раз додайте на початок `~/.ssh/config`:
 
 ```
 Include config.d/*
 ```
+
+Якщо цього рядка немає, `Vagrantfile` виводить попередження після кожного запису.
 
 Далі ім'я машини — звичайний SSH-хост, який бачать VS Code (**Remote Explorer → SSH**), JetBrains Gateway, `scp`, `rsync`:
 
@@ -22,6 +24,7 @@ code --remote ssh-remote+ubuntu26-test1 /home/<username>
 ## Згенерований запис
 
 ```
+# Згенеровано Vagrant-тригером. Правки будуть перезаписані.
 Host ubuntu26-test1
   HostName 127.0.0.1
   Port 2222
@@ -34,7 +37,13 @@ Host ubuntu26-test1
   LogLevel ERROR
 ```
 
-`StrictHostKeyChecking no` навмисно: VM перестворюються на тих самих локальних портах, і без цього кожен `destroy` + `up` ламав би `known_hosts`.
+`IdentitiesOnly yes` додається лише за наявності хоча б одного ключа. `UserKnownHostsFile` на Windows-хості дорівнює `NUL`, на інших — `/dev/null`.
+
+## Ключова пара
+
+`ssh/private-key` і `ssh/private-key.pub` зберігаються в самому репозиторії: у `.gitignore` їх немає, а `.gitattributes` задає для них правила кінців рядків. Приватний ключ доступний кожному, хто має доступ до репозиторію.
+
+Пара спільна для всіх SSH-машин: шаблон Packer кладе `ssh/private-key.pub` у гостьову ОС під час інсталяції (`authorized_key`), а Vagrant підключається за `ssh/private-key` — шлях задає `ssh.private_key_path` у `machines/<os>/machine.json`.
 
 ## Вимкнути
 

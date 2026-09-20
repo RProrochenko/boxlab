@@ -1,35 +1,43 @@
 ![Packer](https://img.shields.io/badge/Packer-1.16.0-02A8EF?logo=packer&logoColor=white)
 ![Vagrant](https://img.shields.io/badge/Vagrant-2-1868F2?logo=vagrant&logoColor=white)
-![VirtualBox](https://img.shields.io/badge/VirtualBox-provider-183A61?logo=virtualbox&logoColor=white)
+![VirtualBox](https://img.shields.io/badge/VirtualBox-7.0%2B-183A61?logo=virtualbox&logoColor=white)
 ![Rocky Linux](https://img.shields.io/badge/Rocky_Linux-10-10B981?logo=rockylinux&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-26.04-E95420?logo=ubuntu&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-11-0078D4?logo=windows&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
 ---
 
 # Локальна лабораторія віртуальних машин: Packer + Vagrant + VirtualBox
 
-Лабораторія для збірки й запуску віртуальних машин на локальному хості: усе відтворюється з коду, тому машину можна вільно ламати, зносити й швидко піднімати заново.
+## Мета
 
-Два етапи:
+Автоматизоване середовище для складання власних образів ОС і розгортання з них тестових стендів на локальному хості — від ISO до готової до роботи машини без ручних дій.
 
-1. **Packer** з ISO-образу встановлює ОС без участі людини, ставить базові пакети та пакує результат у Vagrant box.
-2. **Vagrant** піднімає машини з цього box за описами в `machines/<os>/machine.json` — без правок `Vagrantfile`.
+Packer збирає box з ISO-образу, Vagrant піднімає з нього машини за описом у `machines/<os>/machine.json`.
 
-Готові стенди: **Ubuntu 26.04** (`ubuntu26`) і **Rocky Linux 10** (`rocky10`).
+---
+
+## Стенди
+
+| Каталог | Гостьова ОС | Комунікатор |
+|---|---|---|
+| `machines/ubuntu26` | Ubuntu 26.04 | SSH |
+| `machines/rocky10` | Rocky Linux 10 | SSH |
+| `machines/win11` | Windows 11 | WinRM |
+| `machines/_skeleton` | Заготовка для нової ОС | SSH |
 
 ---
 
 ## Вимоги
 
-**Хост:** Windows 11 x64. Інші системи не тестувалися.
-
 - [Oracle VirtualBox](https://www.virtualbox.org/wiki/Downloads)
 - [HashiCorp Packer](https://developer.hashicorp.com/packer/install)
 - [HashiCorp Vagrant](https://developer.hashicorp.com/vagrant/downloads)
 
+Шаблони Packer закріплюють версію `= 1.16.0` і плагіни `virtualbox` 1.1.5 та `vagrant` 1.1.7 — їх встановлює `packer init`.
 
-Виконуваний файл Packer можна покласти в корінь проєкту — `build.ps1` віддає перевагу саме йому, інакше шукає `packer` у `PATH`.
+Тестування проводилось на Windows 11 x64; на інших ОС робота не перевірялася.
 
 ---
 
@@ -42,17 +50,17 @@ vagrant ssh ubuntu26
 vagrant destroy -f ubuntu26
 ```
 
-Перша збірка ОС довга: завантаження ISO, автоматична інсталяція, встановлення пакетів, пакування box. Повторний `vagrant up` з уже зареєстрованого box — швидкий.
-
 ---
 
-## Документація
+## Розділи документації
 
-| Документ | Про що |
+| Розділ | Про що |
 |---|---|
 | [Збірка box](docs/build.md) | `build.ps1`, ручний `packer init/validate/build`, реєстрація box |
+| [Опис машини `machine.json`](docs/machine-json.md) | Повний перелік полів, значення за замовчуванням, правила перевірки |
 | [Запуск машин](docs/machines.md) | Динамічні інстанси за суфіксом, паралельний запуск |
 | [SSH-конфіг для IDE](docs/ssh.md) | Автоекспорт у `~/.ssh/config.d/` для VS Code та інших клієнтів |
+| [Стенд Windows 11](docs/windows.md) | WinRM, `Autounattend.xml`, UEFI + TPM, відмінності від SSH-машин |
 | [Додати нову ОС](docs/add-os.md) | Покроково: JSON, автоінсталяція, шаблон Packer |
 | [Типові операції](docs/operations.md) | Шпаргалка команд і що робити після змін конфігурації |
 
@@ -64,33 +72,37 @@ vagrant destroy -f ubuntu26
 .
 ├── build.ps1                     # Інтерактивна збірка box: init → validate → build → box add
 ├── Vagrantfile                   # Читає machines/*/machine.json, реєструє машини й ssh-config тригери
+├── .gitattributes                # Правила кінців рядків для файлів репозиторію
+├── .gitignore
+├── LICENSE
+├── README.md
 │
 ├── machines/                     # Каталог на кожну ОС — усе про неї лежить разом
-│   ├── _skeleton/                # Заготовка для нової ОС
+│   ├── _skeleton/
+│   │   ├── _skeleton.pkr.hcl
+│   │   └── machine.example.json
 │   └── <os>/
-│       ├── machine.json          # Опис VM — головне місце для щоденних правок
+│       ├── machine.json          # Опис VM для Vagrant; шаблон Packer теж читає його
 │       ├── <os>.pkr.hcl          # Шаблон збірки образу
-│       └── http/                 # Файли автоінсталяції (Packer роздає їх по HTTP):
-│                                 # cloud-init autoinstall, kickstart, preseed
+│       └── http/                 # Сценарій автоінсталяції:
+│                                 # cloud-init autoinstall, kickstart — роздаються по HTTP;
+│                                 # Autounattend.xml — пакується в окремий ISO
 │
-├── ssh/                          # Ключова пара для доступу в гостьові ОС
+├── ssh/                          # Ключова пара для доступу в гостьові ОС по SSH
 │   ├── private-key
 │   └── private-key.pub
 │
-├── docs/                         # Документація
-│
-├── builds/                       # Готові .box і робочі каталоги Packer (не в git)
-├── packer_cache/                 # Кеш завантажених ISO (не в git)
-└── .vagrant/                     # Стан машин Vagrant (не в git)
+└── docs/                         # Документація
 ```
 
-| Що змінюєте | Де | Чи потрібна перезбірка box |
-|---|---|---|
-| Ресурси, hostname, автостарт, експорт ssh-config | `machines/<os>/machine.json` | Ні — досить `vagrant reload` |
-| Склад ПО, розмір диска, ISO | `machines/<os>/<os>.pkr.hcl` | Так |
-| Сценарій першої інсталяції ОС | `machines/<os>/http/*` | Так |
+Що робити після зміни кожного з цих файлів — [Типові операції](docs/operations.md).
 
-Кожен шаблон `machines/<os>/<os>.pkr.hcl` поділений роздільником навпіл: угорі блок `locals` з усім, що відрізняється між ОС, унизу — механіка, однакова в усіх шаблонах. `box_name` і `hostname` шаблон бере з сусіднього `machine.json`, тож ці значення не дублюються.
+Кожен шаблон `machines/<os>/<os>.pkr.hcl` розбитий на два блоки:
+
+- **Блок 1 — змінні.** Посилання на ISO, ресурси збірки, список пакетів та інші значення, специфічні для цієї ОС. Це єдине, що редагують, налаштовуючи стенд.
+- **Блок 2 — механіка збірки.** Опис віртуальної машини і кроків Packer. У `_skeleton`, `ubuntu26` і `rocky10` цей блок однаковий; у `win11.pkr.hcl` він власний, бо Windows підключається по WinRM і отримує сценарій інсталяції з окремого ISO — див. [Стенд Windows 11](docs/windows.md).
+
+`box_name` і `hostname` шаблон читає з сусіднього `machine.json`, тому серед змінних їх немає.
 
 ---
 
