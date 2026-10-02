@@ -10,9 +10,9 @@
 
 Скрипт послідовно:
 
-1. Обходить `machines/*/machine.json` і показує нумерований список машин. Каталог без `machine.json` (напр. `_skeleton`) пропускається.
-2. Перевіряє, що обраний `machine.json` містить `os`, `name` і `box`, а `box.name` відповідає `^[a-zA-Z0-9][a-zA-Z0-9._-]*$`.
-3. Якщо в каталозі машини є `http/Autounattend.xml` — підставляє в нього `${hostname}`, `${username}` і `${admin_password}` з `machine.json` і пакує результат в окремий ISO засобами IMAPI2. Для машин без цього файлу крок пропускається. Подробиці — [Стенд Windows 11](windows.md).
+1. Обходить `machines/*/machine.json` і показує нумерований список машин. Каталог без `machine.json` (напр. `_skeleton`) пропускається. Кожен знайдений `machine.json` має містити `os`, `name` і `box`: якщо хоч в одному їх немає, скрипт завершується помилкою ще до показу списку.
+2. Перевіряє, що `box.name` обраної машини відповідає `^[a-zA-Z0-9][a-zA-Z0-9._-]*$`.
+3. Якщо в каталозі машини є `http/Autounattend.xml` — підставляє в нього `${hostname}`, `${username}` і `${admin_password}` з `machine.json` і пакує результат в окремий ISO засобами IMAPI2. Для машин без цього файлу крок пропускається; якщо при цьому `machine.json` містить `communicator: "winrm"` або `guest: "windows"`, скрипт виводить попередження і продовжує збірку. Подробиці — [Стенд Windows 11](windows.md).
 4. `packer init machines/<os>` — встановлює плагіни, закріплені в шаблоні.
 5. `packer validate machines/<os>` — перевіряє шаблон.
 6. `packer build -force machines/<os>` — збирає образ.

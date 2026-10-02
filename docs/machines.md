@@ -62,6 +62,7 @@ vagrant destroy --parallel ubuntu26-test1 ubuntu26-test2
 
 ## Далі
 
+- [Мережа `boxlab`](network.md)
 - [SSH-конфіг для IDE](ssh.md)
 - [Стенд Windows 11](windows.md)
 - [Типові операції](operations.md)

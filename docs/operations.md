@@ -20,6 +20,10 @@ vagrant destroy -f ubuntu26
 vagrant ssh ubuntu26
 ssh ubuntu26                         # через ~/.ssh/config.d/
 vagrant ssh-config ubuntu26
+ssh test1                            # з одного Linux-гостя на інший, див. network.md
+
+# Оновити блок hosts у гості (інстанс, якого немає в команді up)
+vagrant provision --provision-with boxlab-hosts ubuntu26-test1
 
 # Підключення до WinRM-машини
 vagrant powershell win11
@@ -31,7 +35,7 @@ vagrant box remove <box.name>
 vagrant box prune
 ```
 
-**Після зміни `machines/<os>/machine.json`** — `vagrant reload <name>`. Це стосується полів `hostname`, `guest`, `communicator`, `cpus`, `memory`, `synced_folder`, `ssh_config_export`, `autostart`, `primary`, `ssh.private_key_path`, `ssh.insert_key` і `box.resources.*`.
+**Після зміни `machines/<os>/machine.json`** — `vagrant reload <name>`. Це стосується полів `hostname`, `guest`, `communicator`, `cpus`, `memory`, `synced_folder`, `ssh_config_export`, `autostart`, `primary`, `network.ip`, `ssh.private_key_path`, `ssh.insert_key` і `box.resources.*`.
 
 **Після зміни `ssh.username`, `winrm.username` або `winrm.password`** потрібна перезбірка. `vagrant reload` підхопить нове значення лише на боці клієнта Vagrant; обліковку в гостьовій системі створює сценарій автоінсталяції під час інсталяції (`http/*` у SSH-машин, `Autounattend.xml` у Windows), тому в самій VM вона лишиться старою:
 
@@ -55,5 +59,6 @@ vagrant up <name>
 
 - [Опис машини `machine.json`](machine-json.md)
 - [Запуск машин](machines.md)
+- [Мережа `boxlab`](network.md)
 - [SSH-конфіг для IDE](ssh.md)
 - [Стенд Windows 11](windows.md)

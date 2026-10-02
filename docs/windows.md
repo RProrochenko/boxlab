@@ -36,7 +36,7 @@
 
 Збірка виконується командою `.\build.ps1` — див. [Збірка box](build.md). Прямий `packer build` не створює ISO з `Autounattend.xml`, тому збірка через нього не проходить.
 
-`build.ps1` створює unattend-ISO лише для машини, у каталозі якої лежить `http/Autounattend.xml`. Полів `communicator` і `guest` з `machine.json` він при цьому не читає; для машини без цього файлу крок мовчки пропускається.
+`build.ps1` створює unattend-ISO лише для машини, у каталозі якої лежить `http/Autounattend.xml`. Якщо цього файлу немає, а `machine.json` містить `communicator: "winrm"` або `guest: "windows"`, скрипт виводить попередження і продовжує збірку без unattend-ISO; шаблон, що посилається на `local.unattend_iso`, тоді обривається на кроці `vboxmanage`.
 
 ## Що робить шаблон
 
@@ -116,6 +116,10 @@ vagrant powershell win11
 vagrant winrm-config win11
 ```
 
+
+## Мережа `boxlab`
+
+`win11` отримує другий адаптер зі статичною адресою з реєстру, а провіжн `boxlab-windows` додає правило брандмауера `boxlab-icmp-in` для вхідного ICMPv4 echo. Файл hosts гостя не змінюється, тому інші машини `win11` бачить лише за IP. Подробиці — [Мережа `boxlab`](network.md).
 
 ## Далі
 

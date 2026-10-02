@@ -19,13 +19,18 @@ ssh ubuntu26-test1
 code --remote ssh-remote+ubuntu26-test1 /home/<username>
 ```
 
-Звертайтеся повним іменем машини, а не суфіксом: суфікс — це hostname всередині гостя, тому в промпті буде `user@test1`, а SSH-хост зветься `ubuntu26-test1`.
+Запис відповідає і імені машини (`ubuntu26-test1`), і hostname гостя (`test1`), тому працюють обидва варіанти:
+
+```powershell
+ssh ubuntu26-test1
+ssh test1
+```
 
 ## Згенерований запис
 
 ```
 # Згенеровано Vagrant-тригером. Правки будуть перезаписані.
-Host ubuntu26-test1
+Host ubuntu26-test1 test1
   HostName 127.0.0.1
   Port 2222
   User <username>
@@ -45,6 +50,8 @@ Host ubuntu26-test1
 
 Пара спільна для всіх SSH-машин: шаблон Packer кладе `ssh/private-key.pub` у гостьову ОС під час інсталяції (`authorized_key`), а Vagrant підключається за `ssh/private-key` — шлях задає `ssh.private_key_path` у `machines/<os>/machine.json`.
 
+Для з'єднань між машинами `Vagrantfile` при `up` копіює `ssh/private-key` у гостя як `~/.ssh/boxlab` — див. [Мережа `boxlab`](network.md).
+
 ## Вимкнути
 
 Для окремої машини — у `machines/<os>/machine.json`:
@@ -57,5 +64,6 @@ Host ubuntu26-test1
 
 ## Далі
 
+- [Мережа `boxlab`](network.md)
 - [Запуск машин](machines.md)
 - [Типові операції](operations.md)

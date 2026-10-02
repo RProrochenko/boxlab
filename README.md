@@ -59,6 +59,7 @@ vagrant destroy -f ubuntu26
 | [Збірка box](docs/build.md) | `build.ps1`, ручний `packer init/validate/build`, реєстрація box |
 | [Опис машини `machine.json`](docs/machine-json.md) | Повний перелік полів, значення за замовчуванням, правила перевірки |
 | [Запуск машин](docs/machines.md) | Динамічні інстанси за суфіксом, паралельний запуск |
+| [Мережа `boxlab`](docs/network.md) | Спільна мережа `172.16.56.0/24`, адреси, hosts у Linux-гостях, ключ між машинами |
 | [SSH-конфіг для IDE](docs/ssh.md) | Автоекспорт у `~/.ssh/config.d/` для VS Code та інших клієнтів |
 | [Стенд Windows 11](docs/windows.md) | WinRM, `Autounattend.xml`, UEFI + TPM, відмінності від SSH-машин |
 | [Додати нову ОС](docs/add-os.md) | Покроково: JSON, автоінсталяція, шаблон Packer |
@@ -71,7 +72,7 @@ vagrant destroy -f ubuntu26
 ```
 .
 ├── build.ps1                     # Інтерактивна збірка box: init → validate → build → box add
-├── Vagrantfile                   # Читає machines/*/machine.json, реєструє машини й ssh-config тригери
+├── Vagrantfile                   # Читає machines/*/machine.json, реєструє машини, мережу boxlab і ssh-config тригери
 ├── .gitattributes                # Правила кінців рядків для файлів репозиторію
 ├── .gitignore
 ├── LICENSE
