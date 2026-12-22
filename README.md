@@ -35,7 +35,6 @@ Packer збирає box з ISO-образу, Vagrant піднімає з ньо�
 - [HashiCorp Packer](https://developer.hashicorp.com/packer/install)
 - [HashiCorp Vagrant](https://developer.hashicorp.com/vagrant/downloads)
 
-Шаблони Packer закріплюють версію `= 1.16.0` і плагіни `virtualbox` 1.1.5 та `vagrant` 1.1.7 — їх встановлює `packer init`.
 
 Тестування проводилось на Windows 11 x64; на інших ОС робота не перевірялася.
 
