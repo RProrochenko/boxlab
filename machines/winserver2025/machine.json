@@ -1,0 +1,20 @@
+{
+  "os": "winserver2025",
+  "name": "winserver2025",
+  "hostname": "winserver2025",
+  "guest": "windows",
+  "communicator": "winrm",
+  "autostart": false,
+  "primary": false,
+  "synced_folder": false,
+  "winrm": {
+    "username": "vagrant"
+  },
+  "box": {
+    "name": "winserver2025",
+    "resources": {
+      "cpus": 4,
+      "memory": 8192
+    }
+  }
+}
