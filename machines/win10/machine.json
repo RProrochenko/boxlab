@@ -1,0 +1,20 @@
+{
+  "os": "win10",
+  "name": "win10",
+  "hostname": "win10",
+  "guest": "windows",
+  "communicator": "winrm",
+  "autostart": false,
+  "primary": false,
+  "synced_folder": false,
+  "winrm": {
+    "username": "vagrant"
+  },
+  "box": {
+    "name": "win10",
+    "resources": {
+      "cpus": 4,
+      "memory": 8192
+    }
+  }
+}
