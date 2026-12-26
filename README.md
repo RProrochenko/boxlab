@@ -49,6 +49,10 @@ vagrant ssh ubuntu26
 vagrant destroy -f ubuntu26
 ```
 
+Задає boxlab робочою папкою Vagrant за замовчуванням.
+```powershell
+setx VAGRANT_CWD "C:\path\to\folder\boxlab"
+```
 ---
 
 ## Відома проблема: повільна збірка на Windows 10/11
