@@ -51,6 +51,18 @@ vagrant destroy -f ubuntu26
 
 ---
 
+## Відома проблема: повільна збірка на Windows 10/11
+
+**Проблема.** Збірка триває надто довго або завершується помилкою `Timeout waiting for SSH`. Можлива причина: Windows обмежує споживання CPU процесом віртуальної машини, щоб економити електроенергію.
+
+**Рішення.** Вимкнути це обмеження в PowerShell від імені адміністратора і запустити збірку знову:
+
+```powershell
+powercfg /powerthrottling disable /path "C:\Program Files\Oracle\VirtualBox\VBoxHeadless.exe"
+```
+
+---
+
 ## Розділи документації
 
 | Розділ | Про що |
