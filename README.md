@@ -24,7 +24,9 @@ Packer збирає box з ISO-образу, Vagrant піднімає з ньо�
 |---|---|---|
 | `machines/ubuntu26` | Ubuntu 26.04 | SSH |
 | `machines/rocky10` | Rocky Linux 10 | SSH |
+| `machines/win10` | Windows 10 | WinRM |
 | `machines/win11` | Windows 11 | WinRM |
+| `machines/winserver2025` | Windows Server 2025 | WinRM |
 | `machines/_skeleton` | Заготовка для нової ОС | SSH |
 
 ---
